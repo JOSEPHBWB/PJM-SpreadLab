@@ -54,25 +54,19 @@ The figures are research diagnostics; numerical assumptions and full comparisons
 
 | File | What it contains |
 |---|---|
-| [Cost, risk and calendar signals](outputs/PJM_Cost_Risk_Signals.html) | Historical cost reconstruction, tails and initial signals (Chinese HTML) |
-| [Timestamped load-signal study](outputs/PJM_Load_Signals.html) | Forecast selection, signal tests and diagnostics (Chinese HTML) |
-| [Frozen 2026 evaluation](outputs/PJM_2026_Frozen_Evaluation.html) | Follow-on results and controls (Chinese HTML) |
+| [Cost, risk and calendar signals](outputs/PJM_Cost_Risk_Signals.html) | Historical cost reconstruction, tails and initial signals (English HTML) |
+| [Timestamped load-signal study](outputs/PJM_Load_Signals.html) | Forecast selection, signal tests and diagnostics (English HTML) |
+| [Frozen 2026 evaluation](outputs/PJM_2026_Frozen_Evaluation.html) | Follow-on results and controls (English HTML) |
+| [Historical Markdown report](outputs/REPORT.md) | Cost, risk and calendar results |
+| [Load-signal Markdown report](outputs/SIGNALS.md) | Timestamped load-forecast analysis |
+| [2026 Markdown report](outputs/SIGNAL_V2_2026.md) | Frozen-rule follow-on results |
+| [2026 assessment](outputs/V2_ASSESSMENT.md) | Interpretation of original evaluation |
 | [METHODS.md](METHODS.md) | Accounting conventions, chronological rules and limitations |
 | [CLOSEOUT.md](CLOSEOUT.md) | Final conclusions and carefully scoped result wording |
 | [BASELINE.md](BASELINE.md) | Earlier milestone, preserved rather than rewritten as the final result |
 | [2026 configuration](signal_v2_config.json) / [policy freeze](signal_v2_freeze.json) / [code freeze](signal_v2_code_freeze.json) | Original records supporting the frozen evaluation |
 
-**Language note:** The three detailed HTML reports are in Chinese. This README provides the English-language summary of the research questions, methods, principal results and limitations. An English version of the frozen 2026 evaluation is not yet included.
-
 GitHub displays HTML reports as source/downloadable files rather than always rendering them in the repository view. Download an HTML file and open it locally in a browser to read the formatted report.
-
-## Scope and limits
-
-- **Research P&L, not realized trading P&L.** Costs use public Schedule 9 rates, preliminary operating-reserve charges and explicit regional/invoice assumptions; participant-specific final settlement charges, exemptions, rejected bids and other operational effects are not fully modeled.
-- **Historical research is retrospective.** The 2022–2025 sample had been inspected. Chronological separation and a 60- or 90-day training embargo do not by themselves establish point-in-time settlement-label availability.
-- **Forecast timestamps are not perfect publication logs.** The load pilot uses forecasts available under a stated D−1 10:00 EPT cutoff and a 15-minute buffer; `evaluated_at` is treated as creation time, with the documented limitations.
-- **The 2026 result is a fixed-rule follow-on, not a fully pristine holdout.** Policies and hashes were recorded before this project's outcome download, but other prior work had used some 2026 DA prices. The one-shot evaluator is deliberately not presented as something to rerun for a fresh independent test.
-- **No profitable deployed strategy is claimed.** All reported variants, including unsuccessful ones, are retained; confidence intervals are exploratory and do not fix post-selection bias.
 
 ## Replication
 
@@ -97,6 +91,8 @@ python validate_signals.py
 ```
 
 These commands are **not** a one-command reproduction from a clean checkout: the raw PJM datasets and caches are not redistributed. Fetch scripts need a `PJM_API_KEY` or prompt for one. For the frozen 2026 result, inspect the retained configuration, hash records, HTML report and methodology; `validate_v2.py` can audit original numerical artifacts **when those local outputs are available**, but the one-shot `signal_v2.py` should not be rerun and called a new holdout result.
+
+The original frozen source and recorded hashes remain in [commit 2a7b096](https://github.com/JOSEPHBWB/PJM-SpreadLab/tree/2a7b0963528c9023b489989ed40a437479cecc6a). English report strings change source-file hashes without changing computational logic. The one-shot evaluation guard remains unchanged and will reject the localized source. The validator verifies the original frozen source from Git history when auditing saved numerical artifacts; no new freeze or backtest is implied.
 
 ## Repository layout
 

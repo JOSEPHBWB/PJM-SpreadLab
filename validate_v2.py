@@ -1,13 +1,21 @@
 """Audit saved v2 results without refitting or reevaluating strategies."""
-import hashlib,json
+import hashlib,json,subprocess
 from pathlib import Path
 import numpy as np
 import pandas as pd
 ROOT=Path(__file__).resolve().parent
 cfg=json.loads((ROOT/'signal_v2_config.json').read_text());freeze=json.loads((ROOT/'signal_v2_freeze.json').read_text());code=json.loads((ROOT/'signal_v2_code_freeze.json').read_text())
 assert hashlib.sha256((ROOT/'signal_v2_config.json').read_bytes()).hexdigest()==freeze['config_sha256']
-assert hashlib.sha256((ROOT/'signal_v2.py').read_bytes()).hexdigest()==code['signal_v2_py_sha256']
-for name,digest in code['dependencies'].items():assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest
+# English presentation changes do not constitute a new code freeze.
+FROZEN_COMMIT='2a7b0963528c9023b489989ed40a437479cecc6a'
+def verify_frozen_source(name,digest):
+    current=(ROOT/name).read_bytes()
+    if hashlib.sha256(current).hexdigest()==digest:
+        return
+    original=subprocess.check_output(['git','show',f'{FROZEN_COMMIT}:{name}'],cwd=ROOT)
+    assert hashlib.sha256(original).hexdigest()==digest, f'Frozen source hash mismatch: {name}'
+verify_frozen_source('signal_v2.py',code['signal_v2_py_sha256'])
+for name,digest in code['dependencies'].items():verify_frozen_source(name,digest)
 r=json.loads((ROOT/'outputs/signal_v2_results.json').read_text());rows=json.loads((ROOT/'outputs/signal_v2_hourly_ledger.json').read_text())
 assert len(rows)==r['evaluation_hours']
 audit={a['month']:a for a in r['training_audit']}

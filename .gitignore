@@ -8,10 +8,10 @@ outputs/*
 !outputs/research.png
 !outputs/signals.png
 !outputs/signal_v2.png
-!outputs/REPORT_zh.md
-!outputs/SIGNALS_zh.md
-!outputs/SIGNAL_V2_2026_zh.md
-!outputs/V2_ASSESSMENT_zh.md
+!outputs/REPORT.md
+!outputs/SIGNALS.md
+!outputs/SIGNAL_V2_2026.md
+!outputs/V2_ASSESSMENT.md
 # Local files
 __pycache__/
 *.py[cod]

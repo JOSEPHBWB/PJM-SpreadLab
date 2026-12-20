@@ -312,52 +312,52 @@ def make_report(r):
     gross_drop=costs[2023]['gross']-costs[2025]['gross']
     inf=diag['storm_influence']
     dec=diag['two_way_direction_split']['DEC'];isplit=diag['two_way_direction_split']['INC']
-    lines=['# PJM SpreadLab：成本门槛、尾部风险与信号增量','',
-      f'**成本：** 固定 INC 的 2023–2025 年毛收益为 ${s["Always INC"]["gross"]:,.0f}，扣已建模费用后为 ${inc:,.0f}。2023 到 2025 年收益下降中，费用增加解释 {cost_rise/decline:.1%}，毛价差收益减少解释 {gross_drop/decline:.1%}。', '',
-      f'**尾部：** 2022 年最差一天 INC 毛亏损 ${-b["2022"]["worst_day"]:,.0f}；四年固定 INC 扣已建模费用后合计 ${sum(v["net_east"] for v in costs.values()):,.0f}。高小时胜率没有消除少数极端日的损失。', '',
-      f'**信号：** 日历 INC 过滤器三年赚 ${filt:,.0f}，相对固定 INC 增量 ${filt-inc:,.0f}；同成交量对照的增量区间也跨零。日历信号没有证明稳定收益增量。', '',
-      '研究对象：Western Hub 完整 DA–RT LMP。INC=DA−RT，DEC=RT−DA。2022 年为初始训练及风险描述，2023–2025 年为历史滚动评估，每小时最多 1 MW。主表为 RTO + East 费用基准，包含管理费和初步 operating reserve，固定账户费用另列。完整假设集中在 METHODS.md。', '',
-      '## 1. 成本门槛在抬高', '',
-      md_table(['年份','毛价差 $/MWh','RTO BOR $/MWh','East BOR $/MWh','管理费 $/MWh','固定 INC 毛收益 $','扣成本后 $'],
+    lines=['# PJM SpreadLab: Cost Thresholds, Tail Risk and Incremental Signal Value','',
+      f'**Costs:** Unconditional INC generated gross P&L of ${s["Always INC"]["gross"]:,.0f} in 2023–2025 and ${inc:,.0f} after modeled charges. Of the decline from 2023 to 2025, higher costs explain {cost_rise/decline:.1%}, while lower gross spread returns explain {gross_drop/decline:.1%}.', '',
+      f'**Tail risk:** The worst INC day in 2022 incurred a gross loss of ${-b["2022"]["worst_day"]:,.0f}; unconditional INC across four years earned ${sum(v["net_east"] for v in costs.values()):,.0f} after modeled charges. A high hourly win rate did not eliminate extreme daily losses.', '',
+      f'**Signals:** The calendar INC filter earned ${filt:,.0f} over three years, an increment of ${filt-inc:,.0f} over unconditional INC. The equal-volume comparison interval also spans zero. Calendar signals did not demonstrate reliable incremental returns.', '',
+      'Research universe: full Western Hub DA–RT LMP. INC=DA−RT, DEC=RT−DA. 2022 is used for initial training and risk description; 2023–2025 is the historical rolling evaluation, with a maximum 1 MW per hour. The main table uses RTO + East charges, including administration and preliminary operating reserves; fixed account fees are separate. See METHODS.md for full assumptions.', '',
+      '## 1. Rising Cost Thresholds', '',
+      md_table(['Year','Gross spread $/MWh','RTO BOR $/MWh','East BOR $/MWh','Administrative fee $/MWh','Unconditional INC gross P&L $','Cost-adjusted P&L $'],
        [[y,f"{v['gross']/v['hours']:.3f}",f"{v['bor_rto']/v['hours']:.3f}",f"{v['east']/v['hours']:.3f}",f"{v['admin']/v['hours']:.3f}",f"{v['gross']:,.0f}",f"{v['net_east']:,.0f}"] for y,v in costs.items()]), '',
-      f'2023→2025：已建模费用增加 ${cost_rise:,.0f}，毛收益减少 ${gross_drop:,.0f}，合计使固定 INC 收益下降 ${decline:,.0f}。主要变化来自 uplift，而非管理费。DA OR 只计入 DEC：其年均费率从 {next(v["da_or"]/v["hours"] for v in r["cost_components"] if v["year"]==2023 and v["direction"]=="dec"):.3f} 涨到 {next(v["da_or"]/v["hours"] for v in r["cost_components"] if v["year"]==2025 and v["direction"]=="dec"):.3f} $/MWh，不能拿来解释 INC 成本增加。', '',
-      '区域归属已查到官方映射文件：2026-09-16 更新表把 WESTERN HUB 标为 East。基准采用 RTO + East；max(East, West) 保留作区域压力情景。该文件确认当前归属，历史连续性假设及结算限制见 METHODS.md。仅 RTO 情景省略了 East 区域费。', '',
-      f'固定 INC 三年还能承受的额外成本为 ${s["Always INC"]["break_even_extra_per_mwh"]:.3f}/MWh；假设每活跃月 5 张账户发票后，收益为 ${s["Always INC"]["east_5_invoices_net"]:,.0f}。这两项比“毛收益是否为正”更接近交易门槛。', '',
-      '## 2. 风险集中在尾部', '',
-      md_table(['年份','小时均值','中位数','小时胜率','偏度','NW168 t','最差日','该日毛收益 $','日 ES95 $'],
+      f'2023→2025: modeled charges increased by ${cost_rise:,.0f} and gross P&L fell by ${gross_drop:,.0f}, reducing unconditional INC P&L by ${decline:,.0f} in total. Uplift, not administrative fees, drove most of the change. DA OR applies only to DEC: its annual average rate rose from {next(v["da_or"]/v["hours"] for v in r["cost_components"] if v["year"]==2023 and v["direction"]=="dec"):.3f} to {next(v["da_or"]/v["hours"] for v in r["cost_components"] if v["year"]==2025 and v["direction"]=="dec"):.3f} $/MWh and cannot explain increased INC costs.', '',
+      'The official mapping updated on 2026-09-16 identifies WESTERN HUB as East. The baseline uses RTO + East; max(East, West) remains a regional stress scenario. The file confirms the current mapping; historical continuity assumptions and settlement qualifications are in METHODS.md. The RTO-only scenario excludes the East regional charge.', '',
+      f'The additional break-even cost for unconditional INC over three years is ${s["Always INC"]["break_even_extra_per_mwh"]:.3f}/MWh; assuming five account invoices per active month, P&L is ${s["Always INC"]["east_5_invoices_net"]:,.0f}. Both measures better characterize the trading threshold than positive gross P&L alone.', '',
+      '## 2. Risk Concentration in the Tail', '',
+      md_table(['Year','Hourly mean','Median','Hourly win rate','Skewness','NW168 t','Worst day','Gross P&L on worst day $','Daily ES95 $'],
        [[y,f"{v['mean']:.3f}",f"{v['median']:.2f}",f"{v['win_rate']:.1%}",f"{v['skewness']:.2f}",f"{v['nw168']['t']:.2f}",v['worst_day_date'],f"{v['worst_day']:,.0f}",f"{v['daily_es95']:,.0f}"] for y,v in b.items()]), '',
-      '小时胜率约 67%–71%，但负偏和极端损失使中位数显著高于均值。2022-12-24 一天的亏损超过该年全年毛亏损。日 ES95 是最差 5% 日收益的平均损失，不是损失上限。', '',
-      '## 3. 双向策略的问题在 DEC 暴露', '',
-      md_table(['双向策略分项','毛收益 $','成本 $','扣成本后 $'],[[k,f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}"] for k,v in diag['two_way_direction_split'].items()]), '',
-      'DEC 时段按出现频率排列：'+', '.join(f'HE{k}: {v} 小时' for k,v in list(diag['dec_he_counts'].items())[:5])+f'。其中第四季度占 {diag["dec_q4_fraction"]:.1%}。HE 定义为本地小时起点+1，秋季重复小时保留。', '',
-      f'为检验 Elliott 时段对均值的影响，增加一次**事后训练影响诊断**：只从训练中移除 2022-12-23/24，保留全部评估结果。原策略的 {inf["original_dec_hours"]:,} 个 DEC 小时中，{inf["original_dec_hours_no_longer_dec"]:,} 个（{inf["fraction_original_dec_changed"]:.1%}）不再选择 DEC。这衡量训练样本影响，不是能事前删除风暴的交易策略。', '',
-      '本轮没有改用中位数或截尾均值，也没有据此重选规则。中位数估计典型小时，未必估计期望交易收益；截尾会改变尾部损失的权重。如后续测试，必须列为事后变体，并保留原始收益和尾部亏损评价。', '',
-      f'手续费不是主要解释：同成交量固定 INC 对照额外支付的提交段费约 ${diag["equal_volume_control_extra_segment_fees"]:,.0f}。风险缩仓策略的活跃仓位中位数为 {diag["risk_scaled_active_median_mw"]:.3f} MW，其毛收益为 ${s["Calendar risk-scaled"]["gross"]:,.0f}；不能把表现差归因于提交段费。', '',
-      '## 4. 信号的收益与风险增量', '',
-      '规则固定：日历均值按小时×周末×季度分组并收缩；每月用至少滞后 60 天的标签重新训练。INC 过滤器只做预期收益覆盖成本的 INC；双向版本允许 DEC；风险版本对双向仓位按历史 ES99 缩放。', '',
-      md_table(['策略','交易 MWh','毛收益 $','成本 $','扣成本后 $','最大回撤 $','最差日 $','日 ES95 $'],
+      'Hourly win rates were approximately 67%–71%, but negative skew and extreme losses made medians materially higher than means. The loss on 2022-12-24 exceeded the full-year gross loss. Daily ES95 is the average loss across the worst 5% of daily outcomes, not a loss ceiling.', '',
+      '## 3. DEC Exposure in the Two-Way Strategy', '',
+      md_table(['Two-way strategy component','Gross P&L $','Cost $','Cost-adjusted P&L $'],[[k,f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}"] for k,v in diag['two_way_direction_split'].items()]), '',
+      'DEC hours ranked by frequency: '+', '.join(f'HE{k}: {v} hours' for k,v in list(diag['dec_he_counts'].items())[:5])+f'. Q4 accounts for {diag["dec_q4_fraction"]:.1%}. HE is the local starting hour +1; repeated autumn hours are retained.', '',
+      f'To examine the influence of Elliott on mean estimates, an **ex-post training influence diagnostic** removes only 2022-12-23/24 from training and retains all evaluation outcomes. Of the original {inf["original_dec_hours"]:,} DEC hours, {inf["original_dec_hours_no_longer_dec"]:,} ({inf["fraction_original_dec_changed"]:.1%}) no longer select DEC. This measures training-sample influence, not a prospective storm-exclusion strategy.', '',
+      'This round did not switch to medians or trimmed means or select new rules. A median estimates a typical hour, not necessarily expected trading returns; trimming changes the weight of tail losses. Any subsequent tests must be identified as post-hoc variants and retain original P&L and tail-loss evaluation.', '',
+      f'Submission fees are not the principal explanation: the equal-volume unconditional INC control pays about ${diag["equal_volume_control_extra_segment_fees"]:,.0f} in additional submission-segment fees. The risk-scaled strategy has median active size {diag["risk_scaled_active_median_mw"]:.3f} MW and gross P&L of ${s["Calendar risk-scaled"]["gross"]:,.0f}; poor performance cannot be attributed to submission fees.', '',
+      '## 4. Incremental Returns and Risk from Signals', '',
+      'Fixed rules: calendar means are grouped by hour × weekend × quarter and shrunk; models refit monthly with labels lagged at least 60 days. The INC filter enters only when expected returns cover costs; the two-way rule allows DEC; the risk variant scales two-way positions by historical ES99.', '',
+      md_table(['Strategy','Traded MWh','Gross P&L $','Cost $','Cost-adjusted P&L $','Maximum drawdown $','Worst day $','Daily ES95 $'],
        [[name,f"{v['mwh']:,.0f}",f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}",f"{v['mdd']:,.0f}",f"{v['worst_day']:,.0f}",f"{v['daily_es95']:,.0f}"] for name,v in s.items()]), '',
-      md_table(['策略','2023 $','2024 $','2025 $','每月5张发票后 $','区域压力情景/同发票假设 $'],
+      md_table(['Strategy','2023 $','2024 $','2025 $','After 5 invoices/month $','Regional stress/same invoice assumption $'],
        [[name]+[f"{r['annual'][name][y]['net']:,.0f}" for y in ['2023','2024','2025']]+[f"{v['east_5_invoices_net']:,.0f}",f"{v['regional_stress_5_invoices_net']:,.0f}"] for name,v in s.items()]), '',
-      f'INC 过滤器最大回撤比固定 INC 少 {1-s["Calendar INC filter"]["mdd"]/s["Always INC"]["mdd"]:.1%}，但交易量也少 {1-s["Calendar INC filter"]["mwh"]/s["Always INC"]["mwh"]:.1%}。同成交量对照用于区分缩小暴露与择时。', '',
-      md_table(['信号','对照','总增量 $','95% 配对分块 bootstrap 区间 $'],
+      f'Maximum drawdown of the INC filter is {1-s["Calendar INC filter"]["mdd"]/s["Always INC"]["mdd"]:.1%} lower than unconditional INC, but volume is also {1-s["Calendar INC filter"]["mwh"]/s["Always INC"]["mwh"]:.1%} lower. The equal-volume control separates exposure reduction from timing.', '',
+      md_table(['Signal','Control','Total increment $','95% paired block bootstrap interval $'],
        [[name,comp,f"{v['increment_total']:,.0f}",f"[{v['ci95_period_total'][0]:,.0f}, {v['ci95_period_total'][1]:,.0f}]"] for name,comparisons in r['paired_bootstrap'].items() for comp,v in comparisons.items()]), '',
-      '### 额外成本敏感性：仓位固定', '',
-      md_table(['策略']+[f'+${c}/MWh' for c in CFG['extra_cost_sensitivity_usd_mwh']],
+      '### Additional Cost Sensitivity: Fixed Positions', '',
+      md_table(['Strategy']+[f'+${c}/MWh' for c in CFG['extra_cost_sensitivity_usd_mwh']],
        [[name]+[f"{v['net']:,.0f}" for v in r['cost_sensitivity'] if v['strategy']==name] for name in s]), '',
-      '## 5. 研究判断与复现', '',
-      '成本上升和尾部暴露已经得到量化；当前日历信号没有证明稳定 alpha。下一阶段应增加具有发布时间记录的负荷、风光和天气预测，并用冻结规则后的新数据检验。', '',
-      '本报告使用初步费率、当前结算版本和历史滚动检验，不代表最终账单净利润。完整成本口径、历史区域归属假设、标签版本可得性、执行约束和统计限制集中在 METHODS.md。', '',
-      '复现：python research.py；独立核验：python validate_research.py。完整数值与训练截止见 outputs/results.json；逐小时预测、仓位、收支见 outputs/hourly_ledger.json。v1_results.json 与 research_config_v1.json 保留原区域压力版本。', '',
-      '官方来源：', '',
+      '## 5. Research Conclusions and Reproduction', '',
+      'Higher charges and tail exposure have been quantified; current calendar signals do not establish stable alpha. Future work should add timestamped load, wind, solar and weather forecasts and evaluate frozen rules on new data.', '',
+      'This report uses preliminary rates, current settlement versions and retrospective rolling evaluation; it does not represent final invoice-adjusted profit. See METHODS.md for cost conventions, historical regional mapping, label vintage availability, execution assumptions and statistical qualifications.', '',
+      'Reproduction: python research.py; independent validation: python validate_research.py. Full results and training cutoffs are in outputs/results.json; hourly predictions, positions and P&L are in outputs/hourly_ledger.json. v1_results.json and research_config_v1.json retain the earlier regional stress version.', '',
+      'Official sources:', '',
       '- https://dataminer2.pjm.com/feed/rt_da_monthly_lmps/definition',
       '- https://dataminer2.pjm.com/feed/sched_9_10_rates/definition',
       '- https://dataminer2.pjm.com/feed/prelim_or_rates/definition',
-      '- https://www.pjm.com/-/media/DotCom/markets-ops/energy/op-reserves/bor-hubs-zones-interfaces-aggregates-posting.xlsx （2026-09-16，WESTERN HUB=East）',
+      '- https://www.pjm.com/-/media/DotCom/markets-ops/energy/op-reserves/bor-hubs-zones-interfaces-aggregates-posting.xlsx (2026-09-16, WESTERN HUB=East)',
       '- https://www.pjm.com/-/media/DotCom/documents/manuals/archive/m28/m28v93-operating-agreement-accounting-09-21-2023.pdf',
       '- https://www.pjm.com/-/media/DotCom/documents/manuals/m27.pdf', '']
     text='\n'.join(lines)
-    (OUT/'REPORT_zh.md').write_text(text)
+    (OUT/'REPORT.md').write_text(text)
     # HTML with self-contained chart; readable offline, no remote resources.
     import html, re
     def inline(p):
@@ -375,6 +375,6 @@ def make_report(r):
     body=''.join(blocks)
     chart=f'<img alt="PJM cost, tail risk and strategy comparison" src="data:image/png;base64,{image}">'
     body=body.replace('</h1>','</h1>'+chart,1)
-    (OUT/'PJM_Cost_Risk_Signals.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PJM SpreadLab</title><style>body{max-width:1200px;margin:40px auto;padding:0 24px;color:#172033;background:#f8fafc;font:16px/1.8 system-ui,sans-serif}h1,h2,h3{line-height:1.35;color:#0f172a}h2{margin-top:40px}img{width:100%;background:white;border-radius:12px}.table{overflow:auto;margin:18px 0}table{border-collapse:collapse;white-space:nowrap;font-size:13px;width:100%;background:white}th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #e2e8f0}th{background:#e2e8f0}th:first-child,td:first-child{text-align:left}p{max-width:1000px}a{color:#2563eb}</style>'+body+'</html>')
+    (OUT/'PJM_Cost_Risk_Signals.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PJM SpreadLab</title><style>body{max-width:1200px;margin:40px auto;padding:0 24px;color:#172033;background:#f8fafc;font:16px/1.8 system-ui,sans-serif}h1,h2,h3{line-height:1.35;color:#0f172a}h2{margin-top:40px}img{width:100%;background:white;border-radius:12px}.table{overflow:auto;margin:18px 0}table{border-collapse:collapse;white-space:nowrap;font-size:13px;width:100%;background:white}th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #e2e8f0}th{background:#e2e8f0}th:first-child,td:first-child{text-align:left}p{max-width:1000px}a{color:#2563eb}</style>'+body+'</html>')
 
 if __name__=='__main__':main()

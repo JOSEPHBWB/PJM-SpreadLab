@@ -111,30 +111,30 @@ def plot(e,ledger):
 
 def report(r):
     primary='Load absolute INC';p=r['strategies'][primary];b=r['strategies']['Always INC'];pair=r['paired_primary_increment']['Always INC']
-    lines=['# PJM SpreadLab v2：冻结规则后的 2026 检验','',
-      f'**结果：** 主策略（绝对损失、只做 INC）扣已建模成本后为 ${p["net"]:,.0f}；同样本固定 INC 为 ${b["net"]:,.0f}；增量 ${p["net"]-b["net"]:,.0f}。','',
-      f'**不确定性：** 对固定 INC 的配对分块 bootstrap 增量 95% 区间为 [${pair["ci95_period_total"][0]:,.0f}, ${pair["ci95_period_total"][1]:,.0f}]。这是预先指定的比较，仍受样本长度和制度变化限制。','',
-      '**样本性质：** v2 依据已查看的 2022–2025 结果设计，在下载本项目的 2026 价差结果之前冻结配置和代码，保留全部对照。2026 DA 价格此前已在其他工作中使用，因此称为后续时期、按时间滚动的冻结策略检验，不称完全未接触的盲测。','',
-      '## 冻结规则','',
-      '- 主策略：HGB absolute_error，预测条件中位数；只做 INC 或不交易，每小时最多 1 MW。',
-      '- 门槛：预测值 > 训练期平均 INC 成本 + $0.50/MWh。绝对损失不等于期望收益估计，实际评价保留全部尾部盈亏。',
-      '- 每月扩展训练，标签至少滞后 90 天；较早的 2026 标签可按同一规则进入后续月份训练。',
-      '- 只使用 D−1 10:00 EPT 前的负荷预测、修订和日历；生成后 15 分钟可得性缓冲为假设。', '',
-      '配置 SHA-256：'+r['freeze']['config_sha256'], '',
-      f'共同完整截止月：{r["availability"]["common_end_month"]}；实际评估 {r["evaluation_hours"]:,} 个可用预测小时。缺预测小时从所有策略同步剔除。初步 operating reserve 和区域映射假设沿用 METHODS.md。','',
-      '## 收益与风险','',
-      R.md_table(['策略','成交 MWh','毛收益 $','费用 $','调整后 $','最大回撤 $','最差日 $','日 ES95 $'],[[name,f"{v['mwh']:,.0f}",f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}",f"{v['mdd']:,.0f}",f"{v['worst_day']:,.0f}",f"{v['daily_es95']:,.0f}"]for name,v in r['strategies'].items()]),'',
-      '## 主策略增量','',
-      R.md_table(['对照','总增量 $','95%配对区间 $'],[[name,f"{v['increment_total']:,.0f}",f"[{v['ci95_period_total'][0]:,.0f}, {v['ci95_period_total'][1]:,.0f}]"]for name,v in r['paired_primary_increment'].items()]),'',
-      '只预测不改变方向的平方损失 INC 对照，用于区分禁止 DEC 和改变损失函数的影响；相同成交总量的均匀 INC 对照用于区分降低暴露与择时，并不匹配尾部风险或信用占用。','',
-      '## 月度结果','',
-      R.md_table(['月份']+list(r['strategies']),[[month]+[f"{r['monthly'][name][month]['net']:,.0f}"for name in r['strategies']]for month in r['eval_months']]),'',
-      '## 额外成本敏感性','',
-      R.md_table(['策略']+[f'+${c}/MWh'for c in CFG['cost_sensitivity_usd_mwh']],[[name]+[f"{v['net']:,.0f}"for v in r['cost_sensitivity']if v['strategy']==name]for name in r['strategies']]),'',
-      '## 审计记录','',
-      'signal_v2_config.json 和 signal_v2_freeze.json 记录先冻结的规则与哈希；signal_v2_code_freeze.json 固定实现；availability_2026.json 记录只用时间戳和计数进行的可得性检查；signal_v2_evaluation_started.json 记录首次评估。脚本发现已有结果会拒绝再次运行。没有按本轮结果重新选择模型或门槛。','',
-      'METRICS：交易费用模型不是最终完整账单，统计区间没有校正所有研究者选择。预测生成时间不等于独立核验的公开发布时间。负荷预测历史覆盖有限的缺失小时，实际执行、信用与融资未完整模拟。','']
-    text='\n'.join(lines);(OUT/'SIGNAL_V2_2026_zh.md').write_text(text)
+    lines=['# PJM SpreadLab v2: Frozen-Rule 2026 Evaluation','',
+      f'**Results:** The primary absolute-loss INC-only strategy earns ${p["net"]:,.0f} after modeled costs, versus ${b["net"]:,.0f} for unconditional INC on the same sample, an increment of ${p["net"]-b["net"]:,.0f}.','',
+      f'**Uncertainty:** The paired block bootstrap 95% interval for incremental P&L versus unconditional INC is [${pair["ci95_period_total"][0]:,.0f}, ${pair["ci95_period_total"][1]:,.0f}]. This prespecified comparison remains subject to sample length and regime changes.','',
+      '**Sample status:** v2 was designed after reviewing 2022–2025 results. Its configuration and code were frozen before downloading 2026 spread outcomes in this project, and all controls were retained. Some 2026 DA prices had been used in other work, so this is a chronological fixed-rule follow-on rather than a completely untouched blind test.','',
+      '## Frozen Rules','',
+      '- Primary policy: HGB absolute_error estimates a conditional median; INC or no trade, at most 1 MW per hour.',
+      '- Entry threshold: prediction > average training-period INC cost + $0.50/MWh. Absolute loss is not an expected-return estimate; realized evaluation retains all tail P&L.',
+      '- Monthly expanding training with labels lagged at least 90 days; older 2026 labels can enter later training months under the same rule.',
+      '- Inputs use only load forecasts, revisions and calendar information available before D−1 10:00 EPT, assuming a 15-minute post-creation availability buffer.', '',
+      'Configuration SHA-256: '+r['freeze']['config_sha256'], '',
+      f'Common complete end month: {r["availability"]["common_end_month"]}; evaluation includes {r["evaluation_hours"]:,} forecast-covered hours. Missing forecast hours are excluded consistently across all strategies. Preliminary operating reserve and regional mapping assumptions follow METHODS.md.','',
+      '## Returns and Risk','',
+      R.md_table(['Strategy','Traded MWh','Gross P&L $','Charges $','Cost-adjusted P&L $','Maximum drawdown $','Worst day $','Daily ES95 $'],[[name,f"{v['mwh']:,.0f}",f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}",f"{v['mdd']:,.0f}",f"{v['worst_day']:,.0f}",f"{v['daily_es95']:,.0f}"]for name,v in r['strategies'].items()]),'',
+      '## Incremental Primary-Strategy Returns','',
+      R.md_table(['Control','Total increment $','95% paired interval $'],[[name,f"{v['increment_total']:,.0f}",f"[{v['ci95_period_total'][0]:,.0f}, {v['ci95_period_total'][1]:,.0f}]"]for name,v in r['paired_primary_increment'].items()]),'',
+      'The squared-loss INC control isolates the loss-function change while holding permitted direction fixed. The equal-total-volume uniform INC control separates exposure reduction from timing, but does not match tail risk or credit usage.','',
+      '## Monthly Results','',
+      R.md_table(['Month']+list(r['strategies']),[[month]+[f"{r['monthly'][name][month]['net']:,.0f}"for name in r['strategies']]for month in r['eval_months']]),'',
+      '## Additional Cost Sensitivity','',
+      R.md_table(['Strategy']+[f'+${c}/MWh'for c in CFG['cost_sensitivity_usd_mwh']],[[name]+[f"{v['net']:,.0f}"for v in r['cost_sensitivity']if v['strategy']==name]for name in r['strategies']]),'',
+      '## Audit Records','',
+      'signal_v2_config.json and signal_v2_freeze.json record the prespecified rules and configuration hash; signal_v2_code_freeze.json records the original implementation freeze. availability_2026.json records timestamp/count availability checks; signal_v2_evaluation_started.json marks the first evaluation. The evaluator rejects repeat runs when results exist. No model or threshold was reselected from these outcomes.','',
+      'METRICS: Modeled charges are not a final full invoice; intervals do not adjust for all researcher choices. Forecast creation times are not independently verified public release times. Historical load forecasts have limited missing hours; execution, credit and financing are not fully modeled.','']
+    text='\n'.join(lines);(OUT/'SIGNAL_V2_2026.md').write_text(text)
     render_html(text,OUT/'signal_v2.png',OUT/'PJM_2026_Frozen_Evaluation.html')
 
 def render_html(text,picture,dest):
@@ -147,6 +147,6 @@ def render_html(text,picture,dest):
             n=len(para)-len(para.lstrip('#'));blocks.append(f'<h{n}>'+html.escape(para[n:].strip())+f'</h{n}>')
         else:blocks.append('<p>'+re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',html.escape(para)).replace('\n','<br>')+'</p>')
     data=base64.b64encode(picture.read_bytes()).decode();body=''.join(blocks).replace('</h1>','</h1><img src="data:image/png;base64,'+data+'" alt="Frozen v2 2026 equity curves">',1)
-    dest.write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>PJM 2026 Frozen Evaluation</title><style>body{max-width:1200px;margin:40px auto;padding:0 24px;background:#f8fafc;color:#172033;font:16px/1.8 system-ui}img{width:100%}.table{overflow:auto}table{border-collapse:collapse;white-space:nowrap;background:white;width:100%;font-size:13px}th,td{padding:8px 12px;border-bottom:1px solid #ddd;text-align:right}th{background:#e2e8f0}th:first-child,td:first-child{text-align:left}p{overflow-wrap:anywhere}</style>'+body+'</html>')
+    dest.write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>PJM 2026 Frozen Evaluation</title><style>body{max-width:1200px;margin:40px auto;padding:0 24px;background:#f8fafc;color:#172033;font:16px/1.8 system-ui}img{width:100%}.table{overflow:auto}table{border-collapse:collapse;white-space:nowrap;background:white;width:100%;font-size:13px}th,td{padding:8px 12px;border-bottom:1px solid #ddd;text-align:right}th{background:#e2e8f0}th:first-child,td:first-child{text-align:left}p{overflow-wrap:anywhere}</style>'+body+'</html>')
 
 if __name__=='__main__':run()

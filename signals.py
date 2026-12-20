@@ -169,39 +169,39 @@ def plot(e,ledgers,actual):
 
 def report(r):
     s=r['strategies'];dg=r['error_diagnostics'];qa=r['data_qa']
-    lines=['# PJM SpreadLab：负荷预测信号检验','',
-      f'**收益：** 主检验 Load HGB 成本调整后为 ${s["Load HGB"]["net"]:,.0f}，同一可用预测样本的固定 INC 为 ${s["Always INC"]["net"]:,.0f}；加入负荷信息没有改善本轮交易结果。','',
-      f'**机制：** 事后误差与价差的相关系数为 {dg["ex_post_error_spread_correlation"]:.3f}，但预测误差 MAE 为 {dg["error_mae_model"]:.3f} GW，未优于假设误差为零的 {dg["error_mae_zero"]:.3f} GW。事后解释力没有转化为事前可交易能力。' if dg else '**机制：** 当前未取得完整实际负荷标签，不能计算误差机制检验。','',
-      '**判断：** 保留全部固定模型结果，本轮没有据此调参。后续需要新的事前信息和未见数据，而非从这轮回测中继续挑规则。','',
-      '**数据：** 已取得带生成时间的历史 RTO 负荷预测；按交付前一日 10:00 EPT 选择当时最近版本，并预留 15 分钟可得性缓冲。风光预测只保留最近 30 天，本轮未加入。','',
-      '**范围：** 2023–2025 历史滚动评估；每月重新拟合，训练标签滞后至少 90 天。原样本已被查看，不是未见测试集。成本沿用 RTO + East 和管理费；此处报告成本调整收益。','',
-      '## 数据与可得性','',
-      R.md_table(['年份','价格小时','可用负荷预测小时','可用更早预测修订小时'],[[y,v['hours'],v['covered'],v['with_prior_revision']] for y,v in qa['coverage_by_year'].items()]),'',
-      f'本轮所有策略统一比较 {s["Always INC"]["hours"]:,} 个可用预测小时；缺预测小时同时从信号和基准中剔除。因此固定 INC 数值不同于上一里程碑的全价格样本，不能跨样本直接比较。','',
-      'evaluated_at 是预测生成时间，尚未独立核实每条记录的公开发布时间。15 分钟缓冲是研究假设；历史档案的日后入库时间不被当成当日发布时间。所有被选记录的生成时间和假定可得时间均早于决策截止。','',
-      '## 先区分两种“预测误差”','',
-      '交付日的实际负荷减事前预测，是事后误差，可用来解释 DA–RT 价差，但不能作为该日投标信号。可交易输入只使用事前负荷预测、已发布修订及其日内形状。Expected error → spread 先预测误差，再代入训练期学到的价差关系；交易时没有读取当天实际负荷。','']
-    if dg:lines +=[R.md_table(['指标','结果'],[['事后误差与 DA−RT 相关系数',f"{dg['ex_post_error_spread_correlation']:.3f}"],['误差预测与实际误差相关系数',f"{dg['error_prediction_correlation']:.3f}"],['假设误差为零 MAE（GW）',f"{dg['error_mae_zero']:.3f}"],['模型预测误差 MAE（GW）',f"{dg['error_mae_model']:.3f}"]]),'']
-    lines+=['## 预先固定的模型对照','',
-      'Calendar HGB 只用日历；Load HGB 使用相同算法和参数、增加事前负荷信息，构成信息增量对照。Load Ridge 为线性对照。Expected error → spread 为两步机制检验。所有版本均展示，没有根据本轮收益挑选参数。','',
-      R.md_table(['策略','成交 MWh','毛收益 $','成本 $','调整后 $','最大回撤 $','最差日 $','日 ES95 $'],[[k,f"{v['mwh']:,.0f}",f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}",f"{v['mdd']:,.0f}",f"{v['worst_day']:,.0f}",f"{v['daily_es95']:,.0f}"] for k,v in s.items()]),'',
-      R.md_table(['策略','2023 $','2024 $','2025 $','每活跃月5张发票后 $'],[[name]+[f"{r['annual'][name][y]['net']:,.0f}" for y in ['2023','2024','2025']]+[f"{v['invoice5_net']:,.0f}"] for name,v in s.items()]),'',
-      '## 信号增量的不确定性','',
-      R.md_table(['策略','对照','增量 $','95%配对分块bootstrap区间 $'],[[name,base,f"{v['increment_total']:,.0f}",f"[{v['ci95_period_total'][0]:,.0f}, {v['ci95_period_total'][1]:,.0f}]"] for name,pairs in r['paired_bootstrap'].items() for base,v in pairs.items()]),'',
-      '7天循环分块、2,000次；未校正多重比较和模型选择，区间仅为该样本的探索性推断。','',
-      '## 预测误差与交易收益分开评估','',
-      R.md_table(['模型','Spread MAE $/MWh','RMSE $/MWh'],[[k,f"{v['mae']:.3f}",f"{v['rmse']:.3f}"] for k,v in r['prediction_metrics'].items()]),'',
-      '## 复现和限制','',
-      'python fetch_forecasts.py；python fetch_actual_load.py；python signals.py。配置和参数在 signal_config.json，完整数值在 outputs/signal_results.json，逐小时选择版本和仓位在 outputs/signal_hourly_ledger.json。负荷误差标签使用初步实际负荷，并非精确最终负荷；最终价格、实际负荷及历史预测的修订版本仍需 point-in-time 核验。完整费用限制见 METHODS.md。','',
-      '官方来源：','',
+    lines=['# PJM SpreadLab: Load-Forecast Signal Evaluation','',
+      f'**Returns:** Primary Load HGB produced ${s["Load HGB"]["net"]:,.0f} in cost-adjusted P&L versus ${s["Always INC"]["net"]:,.0f} for unconditional INC on the same forecast-covered sample. Adding load information did not improve trading outcomes in this evaluation.','',
+      f'**Mechanism:** The ex-post error–spread correlation is {dg["ex_post_error_spread_correlation"]:.3f}, but predicted error MAE of {dg["error_mae_model"]:.3f} GW did not beat the zero-error baseline of {dg["error_mae_zero"]:.3f} GW. Ex-post explanatory power did not become ex-ante trading value.' if dg else '**Mechanism:** Complete actual-load labels are unavailable, so the error-mechanism diagnostic cannot be calculated.','',
+      '**Conclusion:** All fixed model results are retained; no tuning followed this evaluation. Future work requires new ex-ante information and unseen data rather than further rule selection on this backtest.', '',
+      '**Data:** Historical RTO load forecasts include creation timestamps. Select the latest version before 10:00 EPT on the day before delivery, with a 15-minute availability buffer. Wind and solar forecasts retain only the latest 30 days and were not included.', '',
+      '**Coverage:** Retrospective rolling evaluation for 2023–2025, with monthly refits and labels lagged at least 90 days. The original sample had been inspected and is not an unseen test set. Costs use RTO + East and administrative fees; returns are cost-adjusted.', '',
+      '## Data and Availability','',
+      R.md_table(['Year','Price hours','Forecast-covered hours','Hours with earlier forecast revision'],[[y,v['hours'],v['covered'],v['with_prior_revision']] for y,v in qa['coverage_by_year'].items()]),'',
+      f'All strategies share {s["Always INC"]["hours"]:,} forecast-covered hours; missing forecast hours are excluded from both signals and benchmarks. The unconditional INC results therefore differ from the preceding full-price-sample milestone and cannot be compared directly across samples.','',
+      'evaluated_at is the forecast creation timestamp; individual public release times have not been independently verified. The 15-minute buffer is an assumption. Later archival ingestion is not treated as contemporaneous publication. All selected records have creation and assumed availability times before the decision cutoff.', '',
+      '## Distinguishing Two Types of Forecast Error','',
+      'Realized delivery-day load minus the prior forecast is an ex-post error that can explain DA–RT spreads but cannot inform bidding that day. Tradable inputs consist only of ex-ante load forecasts, available revisions and intraday shapes. Expected error → spread predicts the error first, then applies the spread relationship estimated in training; same-day actual load is not observed at trade time.','']
+    if dg:lines +=[R.md_table(['Metric','Result'],[['Ex-post error–DA−RT correlation',f"{dg['ex_post_error_spread_correlation']:.3f}"],['Predicted–actual error correlation',f"{dg['error_prediction_correlation']:.3f}"],['Zero-error baseline MAE (GW)',f"{dg['error_mae_zero']:.3f}"],['Model error MAE (GW)',f"{dg['error_mae_model']:.3f}"]]),'']
+    lines+=['## Prespecified Model Comparisons','',
+      'Calendar HGB uses calendar features only; Load HGB uses the same algorithm and parameters plus ex-ante load information to isolate incremental information value. Load Ridge is a linear control. Expected error → spread is a two-stage mechanism test. All variants are reported without selecting parameters from these returns.','',
+      R.md_table(['Strategy','Traded MWh','Gross P&L $','Cost $','Cost-adjusted P&L $','Maximum drawdown $','Worst day $','Daily ES95 $'],[[k,f"{v['mwh']:,.0f}",f"{v['gross']:,.0f}",f"{v['cost']:,.0f}",f"{v['net']:,.0f}",f"{v['mdd']:,.0f}",f"{v['worst_day']:,.0f}",f"{v['daily_es95']:,.0f}"] for k,v in s.items()]),'',
+      R.md_table(['Strategy','2023 $','2024 $','2025 $','After 5 invoices per active month $'],[[name]+[f"{r['annual'][name][y]['net']:,.0f}" for y in ['2023','2024','2025']]+[f"{v['invoice5_net']:,.0f}"] for name,v in s.items()]),'',
+      '## Uncertainty of Incremental Signal Returns','',
+      R.md_table(['Strategy','Control','Increment $','95% paired block bootstrap interval $'],[[name,base,f"{v['increment_total']:,.0f}",f"[{v['ci95_period_total'][0]:,.0f}, {v['ci95_period_total'][1]:,.0f}]"] for name,pairs in r['paired_bootstrap'].items() for base,v in pairs.items()]),'',
+      'Seven-day circular blocks, 2,000 draws; intervals are exploratory for this sample and do not adjust for multiple comparisons or model selection.','',
+      '## Forecast Accuracy versus Trading Returns','',
+      R.md_table(['Model','Spread MAE $/MWh','RMSE $/MWh'],[[k,f"{v['mae']:.3f}",f"{v['rmse']:.3f}"] for k,v in r['prediction_metrics'].items()]),'',
+      '## Reproduction and Qualifications','',
+      'python fetch_forecasts.py; python fetch_actual_load.py; python signals.py. Configuration and parameters: signal_config.json; full numeric results: outputs/signal_results.json; hourly forecast selections and positions: outputs/signal_hourly_ledger.json. Error labels use preliminary actual load, not final load; final prices, actual load and historical forecast revisions require point-in-time verification. See METHODS.md for full cost qualifications.','',
+      'Official sources:','',
       '- https://dataminer2.pjm.com/feed/load_frcstd_hist/definition',
       '- https://dataminer2.pjm.com/feed/hrl_load_prelim/definition',
       '- https://dataminer2.pjm.com/feed/hourly_wind_power_forecast/definition',
       '- https://dataminer2.pjm.com/feed/hourly_solar_power_forecast/definition','']
-    posthoc=OUT/'SIGNAL_V1_POSTHOC_zh.md'
+    posthoc=OUT/'SIGNAL_V1_POSTHOC.md'
     if posthoc.exists():
-        lines+=['## 事后诊断：方向与负荷分档','',posthoc.read_text().split('\n',1)[1]]
-    text='\n'.join(lines);(OUT/'SIGNALS_zh.md').write_text(text)
+        lines+=['## Post-hoc Diagnostics: Direction and Load Buckets','',posthoc.read_text().split('\n',1)[1]]
+    text='\n'.join(lines);(OUT/'SIGNALS.md').write_text(text)
     blocks=[]
     for p in text.split('\n\n'):
         if p.startswith('|'):
@@ -212,6 +212,6 @@ def report(r):
         else:blocks.append('<p>'+re.sub(r'\*\*(.+?)\*\*',r'<strong>\1</strong>',html.escape(p)).replace('\n','<br>')+'</p>')
     picture=base64.b64encode((OUT/'signals.png').read_bytes()).decode()
     body=''.join(blocks).replace('</h1>','</h1><img alt="Signal backtest and load error relationship" src="data:image/png;base64,'+picture+'">',1)
-    (OUT/'PJM_Load_Signals.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>PJM Load Signals</title><style>body{max-width:1200px;margin:40px auto;padding:0 24px;font:16px/1.8 system-ui;color:#172033;background:#f8fafc}img{width:100%}.table{overflow:auto}table{border-collapse:collapse;font-size:13px;white-space:nowrap;background:white;width:100%}td,th{padding:8px 12px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#e2e8f0}h2{margin-top:36px}</style>'+body+'</html>')
+    (OUT/'PJM_Load_Signals.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><title>PJM Load Signals</title><style>body{max-width:1200px;margin:40px auto;padding:0 24px;font:16px/1.8 system-ui;color:#172033;background:#f8fafc}img{width:100%}.table{overflow:auto}table{border-collapse:collapse;font-size:13px;white-space:nowrap;background:white;width:100%}td,th{padding:8px 12px;border-bottom:1px solid #ddd;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#e2e8f0}h2{margin-top:36px}</style>'+body+'</html>')
 
 if __name__=='__main__':run()

@@ -94,11 +94,45 @@ These commands are **not** a one-command reproduction from a clean checkout: the
 
 The original frozen source and recorded hashes remain in [commit 2a7b096](https://github.com/JOSEPHBWB/PJM-SpreadLab/tree/2a7b0963528c9023b489989ed40a437479cecc6a). English report strings change source-file hashes without changing computational logic. The one-shot evaluation guard remains unchanged and will reject the localized source. The validator verifies the original frozen source from Git history when auditing saved numerical artifacts; no new freeze or backtest is implied.
 
+### DuckDB historical data pipeline
+
+The SQL workflow is a separate 2022–2025 replication path. It uses the existing
+validated Western Hub price/cost inputs and raw load-forecast/actual-load JSON
+caches; it does not modify the original signal code or the frozen 2026 records.
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python sql_pipeline.py
+# Optional: feed the verified SQL feature panel to the original historical backtest.
+python sql_pipeline.py --backtest
+```
+
+Run the historical fetch scripts above first; the SQL entry point requires all
+2022–2025 Western Hub, cost-rate and load-forecast caches. Actual-load caches are
+optional, but if present must cover the expected historical files. The queries:
+
+- Check unique UTC delivery hours, forecast issue keys and regional load keys.
+- Filter forecast snapshots by the 10:00 EPT decision and assumed 15-minute
+  availability buffer; select the latest eligible snapshot and prior revision.
+- Join Western Hub hourly prices and load forecasts by UTC (including DST),
+  aggregate the ten non-overlapping actual-load areas, and calculate load features
+  with SQL window functions. Actual load and realized error remain diagnostic/label
+  columns, not contemporaneous signal features.
+
+Before exporting, the Python wrapper compares SQL output against the existing
+pandas feature builder. A successful run writes the aligned Parquet panel and
+audit JSON to ignored `data/derived/`; optional historical strategy metrics are
+written there, not to the published reports. The synthetic tests require no PJM
+credentials. Full-data parity and backtest results require the local raw caches,
+which are not distributed. This adds no new 2026 holdout result.
+
 ## Repository layout
 
 - `fetch_*.py`, `check_2026_availability.py` — PJM download/availability scripts
 - `analyze.py`, `research.py`, `signals.py`, `signal_v2.py` — historical research and signal evaluation
 - `validate_*.py` — output validation scripts requiring corresponding local results
+- `sql/`, `sql_pipeline.py`, `tests/` — DuckDB historical feature construction and parity checks
 - `*_config.json`, `signal_v2_*freeze.json` — parameter and freeze records
 - `outputs/` — selected public HTML reports, Markdown summaries and figures; no raw data or hourly ledgers
 - `METHODS.md`, `BASELINE.md`, `CLOSEOUT.md` — methodology, milestones and final interpretation

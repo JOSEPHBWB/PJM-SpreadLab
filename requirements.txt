@@ -3,3 +3,4 @@ pandas
 scipy
 matplotlib
 scikit-learn
+duckdb>=1.2
